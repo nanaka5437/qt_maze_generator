@@ -6,6 +6,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
+#include <QScreen>
 #include <QStringList>
 
 #include <array>
@@ -530,6 +531,15 @@ int main(int argc, char *argv[])
 
     MainWindow w;
     w.setWindowIcon(a.windowIcon());
+#ifdef Q_OS_WASM
+    // Fill the browser container, and keep filling it: Qt for WebAssembly does
+    // not resize the window when the browser window changes size.
+    if (QScreen *screen = a.primaryScreen()) {
+        w.setGeometry(screen->geometry());
+        QObject::connect(screen, &QScreen::geometryChanged, &w,
+                         [&w](const QRect &g) { w.setGeometry(g); });
+    }
+#endif
     w.show();
 
     return a.exec();

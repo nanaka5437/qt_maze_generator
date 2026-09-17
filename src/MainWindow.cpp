@@ -5,6 +5,7 @@
 #include <QHBoxLayout>
 #include <QGroupBox>
 #include <QFormLayout>
+#include <QResizeEvent>
 #include <QSplitter>
 #include <QGridLayout>
 #include <QFile>
@@ -231,7 +232,43 @@ void MainWindow::setupUI()
     // Set splitter ratios
     splitter->setStretchFactor(0, 0); // Sidebar takes min width
     splitter->setStretchFactor(1, 1); // Canvas expands
+
+#ifdef Q_OS_WASM
+    m_splitter = splitter;
+    m_sidebarScroll = scrollArea;
+    applyResponsiveLayout();
+#endif
 }
+
+#ifdef Q_OS_WASM
+// A browser window can be narrower than sidebar + canvas together, and unlike a
+// desktop window it cannot be resized by the user to fix that. Below 760 px the
+// splitter stacks instead: controls on top, maze underneath.
+void MainWindow::applyResponsiveLayout()
+{
+    if (!m_splitter || !m_sidebarScroll || !m_canvas) {
+        return;
+    }
+
+    const bool narrow = width() < 760;
+    m_splitter->setOrientation(narrow ? Qt::Vertical : Qt::Horizontal);
+    if (narrow) {
+        m_sidebarScroll->setMinimumWidth(0);
+        m_canvas->setMinimumSize(160, 160);
+        m_splitter->setSizes({qRound(height() * 0.45), qRound(height() * 0.55)});
+    } else {
+        m_sidebarScroll->setMinimumWidth(280);
+        m_canvas->setMinimumSize(400, 400);
+        m_splitter->setSizes({300, qMax(320, width() - 300)});
+    }
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    applyResponsiveLayout();
+}
+#endif
 
 void MainWindow::loadStyleSheet()
 {

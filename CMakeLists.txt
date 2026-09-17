@@ -102,3 +102,16 @@ if(WIN32)
         WIN32_EXECUTABLE TRUE
     )
 endif()
+
+# ===== WebAssembly =====
+# The page shell replaces Qt's default wasm_shell.html: full-viewport canvas and
+# its own loading screen. Nothing here needs threads, so the single-threaded Qt
+# is enough and the page does not have to be cross-origin isolated.
+if(EMSCRIPTEN)
+    set_target_properties(QtMazeGenerator PROPERTIES
+        QT_WASM_INITIAL_MEMORY "64MB"
+    )
+
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/wasm/index.html
+                   ${CMAKE_CURRENT_BINARY_DIR}/index.html COPYONLY)
+endif()

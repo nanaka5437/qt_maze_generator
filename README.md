@@ -111,6 +111,34 @@ box and the self-test both read the catalog, so neither needs to be touched.
 Solvers work the same way, through `MazeSolver` and
 `src/solvers/SolverCatalog.cpp`.
 
+## Web version (Qt for WebAssembly)
+
+The same application, compiled to WebAssembly and published on GitHub Pages:
+**https://nanamitm.github.io/qt_maze_generator/**
+
+Everything the desktop build does works there. Nothing here uses threads, so the
+single-threaded Qt for WebAssembly is enough — no `SharedArrayBuffer`, and therefore
+no COOP/COEP headers, which GitHub Pages cannot send anyway. The window follows the
+browser window, and below 760 px the splitter stacks the sidebar above the maze so
+both stay usable on a phone.
+
+**Requirements**
+
+- Qt 6.11.1 for WebAssembly (`wasm_singlethread`) plus the matching host Qt
+- Emscripten 4.0.7 — the version this Qt was built with; others are rejected
+
+```bash
+source /path/to/emsdk/emsdk_env.sh
+/path/to/Qt/6.11.1/wasm_singlethread/bin/qt-cmake -S . -B build-wasm   -DCMAKE_BUILD_TYPE=Release   -DQT_HOST_PATH=/path/to/Qt/6.11.1/gcc_64
+cmake --build build-wasm
+python -m http.server 8080 --directory build-wasm   # then open /index.html
+```
+
+`.github/workflows/pages.yml` builds and deploys this on every push to `master`.
+What is published is assembled by `wasm/make-dist.py`, which puts the content hash in
+each asset's name — GitHub Pages serves everything with `Cache-Control: max-age=600`,
+so without that a browser could pair a fresh `index.html` with a stale wasm.
+
 ## Requirements
 
 - Qt 6

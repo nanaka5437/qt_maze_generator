@@ -35,7 +35,19 @@ private slots:
     void updateStatus(const QString& status);
     void updateUIStates();
 
+protected:
+#ifdef Q_OS_WASM
+    void resizeEvent(QResizeEvent *event) override;
+#endif
+
 private:
+#ifdef Q_OS_WASM
+    // Stacks the sidebar above the maze when the browser window is narrow.
+    void applyResponsiveLayout();
+
+    class QSplitter *m_splitter = nullptr;
+    class QScrollArea *m_sidebarScroll = nullptr;
+#endif
     void setupUI();
     void loadStyleSheet();
     int speedMultiplier() const;
