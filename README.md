@@ -114,7 +114,7 @@ Solvers work the same way, through `MazeSolver` and
 ## Web version (Qt for WebAssembly)
 
 The same application, compiled to WebAssembly and published on GitHub Pages:
-**https://nanamitm.github.io/qt_maze_generator/**
+**https://nanaka5437.github.io/qt_maze_generator/**
 
 Everything the desktop build does works there. Nothing here uses threads, so the
 single-threaded Qt for WebAssembly is enough — no `SharedArrayBuffer`, and therefore
