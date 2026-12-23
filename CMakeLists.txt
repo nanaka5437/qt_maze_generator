@@ -112,6 +112,12 @@ if(EMSCRIPTEN)
         QT_WASM_INITIAL_MEMORY "64MB"
     )
 
+    # No image files are loaded, so leave out the image format, icon engine and
+    # TLS plugins. Optimise the link for size.
+    qt_import_plugins(QtMazeGenerator
+        EXCLUDE_BY_TYPE imageformats iconengines vectorimageformats tls)
+    target_link_options(QtMazeGenerator PRIVATE -Oz)
+
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/wasm/index.html
                    ${CMAKE_CURRENT_BINARY_DIR}/index.html COPYONLY)
 endif()
