@@ -476,6 +476,9 @@ void MainWindow::onSizeChanged()
 
     m_model->setSize(w, h);
     m_statusLabel->setText(QString("Grid resized to %1 x %2").arg(w).arg(h));
+
+    // Resizing discards the maze, so there is nothing left to solve.
+    updateUIStates();
 }
 
 void MainWindow::updateStatus(const QString& status)
