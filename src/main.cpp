@@ -426,6 +426,27 @@ bool checkBraidedMaze()
         return false;
     }
 
+    // Loops have no dead end to plug, so they survive the filling and must not
+    // be reported as part of the route.
+    model.solveInstant(QStringLiteral("deadend"));
+    const int deadEnd = solutionCellCount(model);
+    if (deadEnd != shortest) {
+        qCritical() << "Dead-end filling did not reduce a braided maze to its route:"
+                    << deadEnd << "against" << shortest;
+        return false;
+    }
+
+    // With the start walled in there is no route, and nobody may claim one.
+    model.setWall(1, 2, true);
+    model.setWall(2, 1, true);
+    for (const SolverInfo& solver : solverCatalog()) {
+        model.solveInstant(solver.id);
+        if (solutionCellCount(model) != 0) {
+            qCritical() << "Solver reported a path out of a sealed cell:" << solver.displayName;
+            return false;
+        }
+    }
+
     qInfo().noquote() << QString("braided (%1 extra passages): bfs %2 cells, tremaux %3, "
                                  "wall follower %4")
                              .arg(opened).arg(shortest).arg(tremaux)

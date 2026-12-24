@@ -26,6 +26,10 @@ private:
     // Open neighbours that have not been filled yet.
     int openDegree(const MazeGrid &grid, const QPoint &p) const;
     bool isFillable(const MazeGrid &grid, const QPoint &p) const;
+    // Walks what is left from the start to the goal and paints it. In a perfect
+    // maze that is all of it, but walls edited by hand can leave loops, which
+    // have no dead end to plug, or cut the goal off from the start altogether.
+    void traceRoute(MazeGrid &grid);
 
     std::vector<std::vector<bool>> m_filled;
     std::deque<QPoint> m_pending;
