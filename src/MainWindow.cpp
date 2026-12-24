@@ -72,12 +72,17 @@ void MainWindow::setupUI()
     m_widthSpin->setRange(5, 199);
     m_widthSpin->setValue(31);
     m_widthSpin->setSingleStep(2); // Keep odd values
+    // Report a typed size only once it is complete. Reacting to every keystroke
+    // resized the grid halfway through, and rounding "10" up to 11 while the
+    // user was typing 101 turned the result into 111.
+    m_widthSpin->setKeyboardTracking(false);
     connect(m_widthSpin, qOverload<int>(&QSpinBox::valueChanged), this, &MainWindow::onSizeChanged);
 
     m_heightSpin = new QSpinBox(sizeGroup);
     m_heightSpin->setRange(5, 199);
     m_heightSpin->setValue(31);
     m_heightSpin->setSingleStep(2); // Keep odd values
+    m_heightSpin->setKeyboardTracking(false);
     connect(m_heightSpin, qOverload<int>(&QSpinBox::valueChanged), this, &MainWindow::onSizeChanged);
 
     sizeForm->addRow("Grid Width:", m_widthSpin);
