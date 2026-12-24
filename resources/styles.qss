@@ -208,3 +208,14 @@ QPushButton#playPauseBtn {
 QPushButton#playPauseBtn:hover {
     background-color: rgba(16, 185, 129, 0.1);
 }
+
+/* The id rules above outrank QPushButton:disabled, so the accented buttons
+   need their own, or they look clickable when they are not. */
+QPushButton#generateBtn:disabled,
+QPushButton#solveBtn:disabled,
+QPushButton#clearBtn:disabled,
+QPushButton#playPauseBtn:disabled {
+    background: #15171e;
+    border: 1px solid #1a1c24;
+    color: #475569;
+}
