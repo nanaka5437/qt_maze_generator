@@ -145,6 +145,20 @@ QPoint MazeModel::nearestMazeAnchor(const QPoint& p) const
     return QPoint(x, y);
 }
 
+// The mouse can leave an endpoint between two cells, or in the outer ring.
+// Opening that spot in a freshly generated maze would add a passage the
+// generator did not choose, and with it a loop, so endpoints move onto a cell
+// before generation starts.
+void MazeModel::snapEndpointsToCells()
+{
+    m_startPos = nearestMazeAnchor(m_startPos);
+    m_endPos = nearestMazeAnchor(m_endPos);
+    if (m_endPos == m_startPos) {
+        // The smallest grid is 2 x 2 cells, so there is always a neighbour.
+        m_endPos = m_grid.neighbors(m_startPos, 2).front();
+    }
+}
+
 void MazeModel::carveEndpointConnection(const QPoint& p)
 {
     if (!isValid(p)) return;

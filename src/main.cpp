@@ -78,6 +78,42 @@ bool isSeedReproducible(const QString& generatorId)
     return true;
 }
 
+// Where the endpoints were dragged to must not change the maze a seed produces.
+bool checkEndpointsDoNotAlterMaze()
+{
+    // Between two cells horizontally, vertically, and both on the same cell.
+    const std::array<std::array<QPoint, 2>, 3> placements = {{
+        {QPoint(10, 9), QPoint(29, 29)},
+        {QPoint(1, 1), QPoint(15, 20)},
+        {QPoint(10, 9), QPoint(11, 9)},
+    }};
+
+    for (const GeneratorInfo& generator : generatorCatalog()) {
+        MazeModel reference;
+        reference.setSize(31, 31);
+        reference.setSeed(12345);
+        reference.generateInstant(generator.id);
+
+        for (const auto& placement : placements) {
+            MazeModel model;
+            model.setSize(31, 31);
+            model.setSeed(12345);
+            model.resetToEmpty();
+            model.setStartPos(placement[0]);
+            model.setEndPos(placement[1]);
+            model.generateInstant(generator.id);
+
+            if (wallSnapshot(model) != wallSnapshot(reference)
+                || model.startPos() == model.endPos()) {
+                qCritical() << "Endpoint placement altered the maze:" << generator.displayName
+                            << placement[0] << placement[1];
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // Fingerprint of a finished maze. "Every cell is connected" is true of every
 // algorithm here, so it cannot tell a correct implementation from a subtly
 // wrong one. The share of dead ends and junctions can: it differs by a factor
@@ -439,6 +475,10 @@ int runSelfTest()
     QFile stylesheet(":/styles.qss");
     if (!stylesheet.open(QFile::ReadOnly | QFile::Text) || stylesheet.readAll().isEmpty()) {
         qCritical() << "Embedded stylesheet is missing or empty.";
+        return 1;
+    }
+
+    if (!checkEndpointsDoNotAlterMaze()) {
         return 1;
     }
 
