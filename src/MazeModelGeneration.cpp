@@ -30,6 +30,7 @@ void MazeModel::initGeneration(const QString& generatorId)
     // close a loop through it, and Aldous-Broder would wait forever for a cell
     // that was already open to be discovered. The endpoints are joined by
     // ensureEndReachable() once generation is done.
+    snapEndpointsToCells();
     m_generator->init(m_grid);
 
     m_generating = true;

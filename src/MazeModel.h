@@ -93,6 +93,7 @@ private:
 
     // Helper functions
     QPoint nearestMazeAnchor(const QPoint& p) const;
+    void snapEndpointsToCells();
     void carveEndpointConnection(const QPoint& p);
     void ensureEndpointConnections();
     void ensureEndReachable();
