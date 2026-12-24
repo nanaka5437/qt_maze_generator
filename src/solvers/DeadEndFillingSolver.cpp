@@ -71,19 +71,35 @@ bool DeadEndFillingSolver::step(MazeGrid &grid)
         return true;
     }
 
-    // Nothing left to plug, so whatever is still open is the route.
-    int length = 0;
-    for (int y = 0; y < grid.height(); ++y) {
-        for (int x = 0; x < grid.width(); ++x) {
-            if (grid.isWall(QPoint(x, y)) || m_filled[y][x]) {
-                continue;
-            }
-            grid[y][x].isSolution = true;
-            ++length;
-        }
-    }
-
-    setPathLength(length);
+    // Nothing left to plug.
+    traceRoute(grid);
     m_finished = true;
     return false;
+}
+
+void DeadEndFillingSolver::traceRoute(MazeGrid &grid)
+{
+    std::vector<std::vector<bool>> seen(grid.height(), std::vector<bool>(grid.width(), false));
+    std::deque<QPoint> queue;
+    queue.push_back(m_start);
+    seen[m_start.y()][m_start.x()] = true;
+
+    while (!queue.empty()) {
+        const QPoint curr = queue.front();
+        queue.pop_front();
+
+        if (curr == m_end) {
+            setPathLength(paintChain(grid, m_parent, m_end));
+            return;
+        }
+
+        for (const QPoint &next : grid.walkableNeighbors(curr)) {
+            if (m_filled[next.y()][next.x()] || seen[next.y()][next.x()]) {
+                continue;
+            }
+            seen[next.y()][next.x()] = true;
+            m_parent[next.y()][next.x()] = curr;
+            queue.push_back(next);
+        }
+    }
 }
