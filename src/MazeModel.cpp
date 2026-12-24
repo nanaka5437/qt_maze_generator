@@ -60,7 +60,6 @@ void MazeModel::setStartPos(const QPoint& pos)
     if (isValid(pos) && !m_grid.isWall(pos) && pos != m_endPos) {
         clearPathOnly();
         m_startPos = pos;
-        ensureEndpointConnections();
         emit gridChanged();
     }
 }
@@ -70,7 +69,6 @@ void MazeModel::setEndPos(const QPoint& pos)
     if (isValid(pos) && !m_grid.isWall(pos) && pos != m_startPos) {
         clearPathOnly();
         m_endPos = pos;
-        ensureEndpointConnections();
         emit gridChanged();
     }
 }

@@ -46,6 +46,24 @@ int visitedCellCount(const MazeModel& model)
     return count;
 }
 
+// Dragging an endpoint past a wall must leave the wall standing.
+bool checkMovingEndpointsKeepsWalls()
+{
+    MazeModel model;
+    model.setSize(21, 21);
+    model.resetToEmpty();
+    model.setWall(5, 5, true);
+    model.setStartPos(QPoint(4, 5));
+    model.setStartPos(QPoint(4, 4));
+    model.setEndPos(QPoint(5, 4));
+
+    if (!model.cell(5, 5).isWall) {
+        qCritical() << "Moving an endpoint removed a wall.";
+        return false;
+    }
+    return true;
+}
+
 std::vector<bool> wallSnapshot(const MazeModel& model)
 {
     std::vector<bool> walls;
@@ -508,6 +526,10 @@ int runSelfTest()
     }
 
     if (!checkBraidedMaze()) {
+        return 1;
+    }
+
+    if (!checkMovingEndpointsKeepsWalls()) {
         return 1;
     }
 
